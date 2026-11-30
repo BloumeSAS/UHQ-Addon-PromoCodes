@@ -70,7 +70,8 @@ export class PromoController {
   @HttpCode(200)
   async generate(@Req() req: Request, @Body() dto: GenerateDto) {
     await this.auth.requireAdmin(req);
-    const codes = this.promo.generate(dto.template as any, dto.count, dto.prefix ?? '', dto.length ?? 8);
+    const prefix = typeof dto.prefix === 'string' ? dto.prefix : ''; // jamais un tableau (?prefix=a&prefix=b)
+    const codes = this.promo.generate(dto.template as any, Number(dto.count), prefix, Number(dto.length ?? 8));
     return { generated: codes.length, codes: codes.map((c) => c.code) };
   }
 
