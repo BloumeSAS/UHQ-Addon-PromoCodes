@@ -1,8 +1,9 @@
 import { BadRequestException, Injectable, Logger, NotFoundException, ServiceUnavailableException, HttpException } from '@nestjs/common';
-import { randomBytes, randomUUID } from 'crypto';
+import { randomInt, randomUUID } from 'crypto';
 import { PromoCode, PromoKind, Redemption, StoreService } from './store.service';
 import { WalletClient } from './wallet.client';
 import { PanelMailClient } from './mail.client';
+import { own } from '../common/own';
 
 export type Context = 'redeem' | 'topup' | 'shop';
 export type Reason =
@@ -272,7 +273,7 @@ export class PromoService {
   }
 
   update(id: string, input: Partial<PromoCode>): PromoCode {
-    const base = this.store.codes[id];
+    const base = own(this.store.codes, id);
     if (!base) throw new NotFoundException('Code introuvable');
     const c = this.clean({ ...input, kind: base.kind /* le type d'un code existant ne change pas */ }, base);
     const dupe = this.store.codeByCode(c.code);
@@ -283,7 +284,7 @@ export class PromoService {
   }
 
   remove(id: string): void {
-    if (!this.store.codes[id]) throw new NotFoundException('Code introuvable');
+    if (!own(this.store.codes, id)) throw new NotFoundException('Code introuvable');
     this.store.deleteCode(id);
   }
 
@@ -297,9 +298,8 @@ export class PromoService {
     const seen = new Set<string>();
     let guard = 0;
     while (out.length < n && guard++ < n * 20) {
-      const bytes = randomBytes(len);
       let s = '';
-      for (let i = 0; i < len; i++) s += ALPHA[bytes[i] % ALPHA.length];
+      for (let i = 0; i < len; i++) s += ALPHA[randomInt(ALPHA.length)]; // tirage uniforme (le modulo d'un octet était biaisé)
       const code = pre ? `${pre}-${s}` : s;
       if (seen.has(code) || this.store.codeByCode(code)) continue;
       seen.add(code);
