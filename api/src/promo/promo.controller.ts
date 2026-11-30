@@ -55,7 +55,7 @@ export class PromoController {
     @Query('limit') limit?: string, @Query('offset') offset?: string,
   ) {
     await this.auth.requireAdmin(req);
-    return this.promo.list({ q: q?.slice(0, 60), kind, status, limit: limit ? Number(limit) : undefined, offset: offset ? Number(offset) : undefined });
+    return this.promo.list({ q: (typeof q === 'string' ? q.slice(0, 60) : undefined), kind, status, limit: limit ? Number(limit) : undefined, offset: offset ? Number(offset) : undefined });
   }
 
   @Post('codes')
@@ -90,7 +90,7 @@ export class PromoController {
   @Get('redemptions')
   async redemptions(@Req() req: Request, @Query('code_id') codeId?: string, @Query('q') q?: string, @Query('limit') limit?: string, @Query('offset') offset?: string) {
     await this.auth.requireAdmin(req);
-    return this.promo.redemptions({ code_id: codeId, q: q?.slice(0, 60), limit: limit ? Number(limit) : undefined, offset: offset ? Number(offset) : undefined });
+    return this.promo.redemptions({ code_id: codeId, q: (typeof q === 'string' ? q.slice(0, 60) : undefined), limit: limit ? Number(limit) : undefined, offset: offset ? Number(offset) : undefined });
   }
 
   // ─── Appels internes (Orders / Wallet) — X-Panel-Key ────────────────────────

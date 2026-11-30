@@ -1,6 +1,7 @@
 import { Controller, Get, Post, Body, Headers, Logger } from '@nestjs/common';
 import { StoreService } from '../promo/store.service';
 import { PanelAuthService } from '../auth/panel-auth.service';
+import { safeKey } from '../common/own';
 
 /**
  * Sauvegarde / restauration pour le panel (déclaré dans uhq-manifest.json). Auth : X-Panel-Key (comparaison à temps
@@ -25,7 +26,7 @@ export class BackupController {
     this.auth.requirePanelKey(key);
     const codes: Record<string, any> = {};
     for (const c of Array.isArray(body?.codes) ? body.codes : []) {
-      if (c && typeof c.id === 'string' && typeof c.code === 'string') codes[c.id] = c;
+      if (c && typeof c.id === 'string' && typeof c.code === 'string') codes[safeKey(c.id)] = c;
     }
     const redemptions = (Array.isArray(body?.redemptions) ? body.redemptions : []).filter((r: any) => r && typeof r.code_id === 'string');
     this.store.restoreData({ codes, redemptions });

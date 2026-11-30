@@ -1,6 +1,7 @@
 import { Injectable, OnModuleInit, Logger } from '@nestjs/common';
 import * as fs from 'fs';
 import * as path from 'path';
+import { safeKey } from '../common/own';
 
 /**
  * Types de codes :
@@ -128,17 +129,17 @@ export class StoreService implements OnModuleInit {
   }
 
   setCode(c: PromoCode): void {
-    this.data.codes[c.id] = c;
+    this.data.codes[safeKey(c.id)] = c;
     this.persist();
   }
 
   setMany(codes: PromoCode[]): void {
-    for (const c of codes) this.data.codes[c.id] = c;
+    for (const c of codes) this.data.codes[safeKey(c.id)] = c;
     this.persist();
   }
 
   deleteCode(id: string): void {
-    delete this.data.codes[id];
+    delete this.data.codes[safeKey(id)];
     this.persist();
   }
 
